@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://afsalmadathingal.github.io/open-enhance/sitemap.xml

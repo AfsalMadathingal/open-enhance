@@ -1,4 +1,12 @@
+<p align="center"><img src="docs/media/banner.png" alt="Open Enhance: studio-quality speech, open source, self-hosted" width="100%"></p>
+
 # Open Enhance: free, open-source AI speech enhancer
+
+**Website:** [afsalmadathingal.github.io/open-enhance](https://afsalmadathingal.github.io/open-enhance/) · **Repo:** [github.com/AfsalMadathingal/open-enhance](https://github.com/AfsalMadathingal/open-enhance)
+
+<p align="center">
+  <img src="docs/media/hero-animated.svg" alt="A noisy recording cleaned by Open Enhance as the scan line sweeps across" width="100%">
+</p>
 
 **Open Enhance** is a free, self-hosted **AI speech enhancer** and **podcast audio cleaner**, an open-source alternative to Adobe Podcast *Enhance Speech*.
 Upload an audio or video file, or **record your voice live in the browser**. The server **removes background noise**, **reduces echo and room reverb**, restores clarity and bandwidth ("studio sound"), and normalises loudness to podcast level (-16 LUFS).
@@ -7,6 +15,22 @@ Then, as in Enhance Speech v2, you can blend the result live with three sliders:
 It runs on your own machine (Apple Silicon/MPS, NVIDIA CUDA or plain CPU). Your recordings never leave your server, there are no upload caps, and there is no subscription.
 
 **Use it for:** podcasts, YouTube voice-overs, interviews, online lectures, Zoom/meeting recordings, voice notes, audiobooks, and cleaning up dialogue in video.
+
+## Hear the difference
+
+| Before (noise, hum, room echo) | After (Open Enhance) |
+|---|---|
+| [▶ before.mp3](docs/media/before.mp3) | [▶ after.mp3](docs/media/after.mp3) |
+
+![Before and after spectrograms](docs/media/before-after.png)
+
+## See it in action
+
+<p align="center"><img src="docs/media/demo.gif" alt="Demo: upload, process, A/B compare and mix with sliders" width="85%"></p>
+
+| Upload | Record live | Player and mixer |
+|---|---|---|
+| ![Upload](docs/media/screenshot-upload.png) | ![Record](docs/media/screenshot-record.png) | ![Player](docs/media/screenshot-player.png) |
 
 ## Features
 
@@ -54,6 +78,8 @@ Job files live in the `oe-data` volume and expire after `OE_RETENTION_HOURS`. Th
 See [docs/ENGINES.md](docs/ENGINES.md) for benchmarks and [docs/RESEARCH.md](docs/RESEARCH.md) for how Adobe's tool works and the open-source landscape.
 
 ## How it works
+
+![Pipeline](docs/media/pipeline.svg)
 
 `decode (ffmpeg, 48 kHz) -> Demucs (speech / music) -> WPE dereverb -> enhancer -> post-FX (HPF, EQ, de-ess, compressor, -16 LUFS, limiter)`.
 The server stores the stems **original, enhanced, music, background**, and the browser mixes them live:
