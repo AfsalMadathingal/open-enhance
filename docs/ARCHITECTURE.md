@@ -5,7 +5,7 @@ Adobe v2 UI: upload audio/video -> processing -> A/B "Original / Enhanced" playe
 **Speech strength** (default 50%... we default 80%), **Music** (keep 0-100%, default 10%), **Background** (keep 0-100%, default 10%) -> Download.
 We copy the *behaviour*, not the branding.
 
-## Layout (repo root = /Volumes/AFSAL/Projects/open-enhance)
+## Layout
 ```
 server/app/main.py          FastAPI app; mounts /api and serves ../web as static at /
 server/app/config.py        settings from env (OE_DATA_DIR, OE_MAX_UPLOAD_MB, OE_MAX_MINUTES, OE_DEVICE, OE_DEFAULT_ENGINE, OE_WORKERS)

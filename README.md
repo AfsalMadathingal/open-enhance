@@ -1,15 +1,30 @@
-# Open Enhance
+# Open Enhance: free, open-source AI speech enhancer
 
-Self-hostable, open-source speech enhancer, an alternative to Adobe Podcast *Enhance Speech*.
-Upload an audio or video file and the server removes noise and echo, restores clarity, and sets podcast loudness (-16 LUFS).
-Then, as in Enhance Speech v2, you can blend the result live with three sliders: **Speech strength**, **Music** and **Background**.
+**Open Enhance** is a free, self-hosted **AI speech enhancer** and **podcast audio cleaner**, an open-source alternative to Adobe Podcast *Enhance Speech*.
+Upload an audio or video file, or **record your voice live in the browser**. The server **removes background noise**, **reduces echo and room reverb**, restores clarity and bandwidth ("studio sound"), and normalises loudness to podcast level (-16 LUFS).
+Then, as in Enhance Speech v2, you can blend the result live with three sliders: **Speech strength**, **Music** and **Background**, and download the result as WAV, MP3, FLAC, M4A or MP4.
+
+It runs on your own machine (Apple Silicon/MPS, NVIDIA CUDA or plain CPU). Your recordings never leave your server, there are no upload caps, and there is no subscription.
+
+**Use it for:** podcasts, YouTube voice-overs, interviews, online lectures, Zoom/meeting recordings, voice notes, audiobooks, and cleaning up dialogue in video.
+
+## Features
+
+- AI **noise reduction** and **noise suppression** (DeepFilterNet3, MossFormer2)
+- **Studio voice** enhancement with bandwidth restoration (Resemble Enhance)
+- **Echo / reverb removal** (WPE dereverberation)
+- **Music and background separation** with live sliders (Demucs)
+- **Live voice recording** in the browser, with mic picker and level meter
+- Video in, video out: enhanced audio is remuxed into your MP4
+- Loudness normalisation, EQ, de-esser, compressor and limiter
+- Simple REST API, Docker image, and no build step for the web UI
 
 ## Quick start (local)
 
 Requirements: Python 3.10-3.12 (managed by [uv](https://docs.astral.sh/uv/)), ffmpeg.
 
 ```bash
-git clone <this repo> open-enhance && cd open-enhance
+git clone https://github.com/AfsalMadathingal/open-enhance.git && cd open-enhance
 brew install ffmpeg uv          # or: apt install ffmpeg && curl -LsSf https://astral.sh/uv/install.sh | sh
 uv sync                         # installs deps incl. PyTorch
 uv run python scripts/download_models.py   # optional: pre-fetch all model weights
@@ -63,6 +78,15 @@ curl -s -X POST localhost:8000/api/jobs/$id/render -H 'content-type: application
 
 `uv run pytest -q` · `uv run python scripts/make_samples.py` (test clips) · `uv run python scripts/bench_engines.py`
 
-## Licenses
+## Contributing
 
-Code: MIT. Models have their own licenses: DeepFilterNet (MIT/Apache-2.0), Resemble Enhance (MIT), ClearerVoice (Apache-2.0 code; check each model card), nara_wpe (MIT), and Demucs (MIT code; the weights' license is unclear, so check it before commercial use). Not affiliated with Adobe.
+Contributions are welcome: new enhancement engines, UI improvements, benchmarks and docs. See [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+Open Enhance is released under the [MIT License](LICENSE).
+Models have their own licenses: DeepFilterNet (MIT/Apache-2.0), Resemble Enhance (MIT), ClearerVoice (Apache-2.0 code; check each model card), nara_wpe (MIT), and Demucs (MIT code; the weights' license is unclear, so check it before commercial use). Vendored code keeps its original LICENSE in `server/app/engines/_vendor/`.
+
+*Open Enhance is an independent project and is not affiliated with or endorsed by Adobe. "Adobe" and "Enhance Speech" are trademarks of their respective owners.*
+
+<sub>Keywords: AI speech enhancement, audio enhancer, voice enhancer, podcast enhancer, remove background noise from audio, noise reduction, noise cancellation, denoise audio, dereverb, remove echo from audio, studio sound, voice isolation, speech denoising, audio restoration, Adobe Podcast Enhance alternative, open-source, self-hosted, DeepFilterNet, Resemble Enhance, Demucs, FastAPI.</sub>
