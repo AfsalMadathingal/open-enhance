@@ -1,5 +1,6 @@
 import { MixPlayer } from "./player.js";
 import { Waveform } from "./waveform.js";
+import { initRecorder } from "./recorder.js";
 
 const API = "/api";
 const $ = (id) => document.getElementById(id);
@@ -184,6 +185,7 @@ function startUpload(file) {
     state.xhr = null;
     if (xhr.status >= 200 && xhr.status < 300 && xhr.response?.id) {
       state.pendingId = xhr.response.id;
+      window.dispatchEvent(new CustomEvent("oe:uploaded", { detail: { id: xhr.response.id } }));
       setHash(xhr.response.id);
       $("progressNote").textContent = "You can leave this page open in the background. Long recordings take a few minutes.";
       setProgress(0, "Queued");
@@ -624,6 +626,7 @@ function route() {
 }
 
 wire();
+initRecorder({ upload: startUpload, limits: () => state.engines?.limits });
 loadHealth();
 loadEngines();
 loadRecent();

@@ -25,14 +25,89 @@
   <!-- Upload -->
   <section id="viewUpload" class="view" aria-labelledby="uploadTitle">
     <h1 id="uploadTitle">Make speech sound clean and close</h1>
-    <p class="lede">Removes background noise, echo and room tone from a voice recording. Everything runs on this server; your audio is not sent anywhere else.</p>
+    <p class="lede">Removes background noise, echo and room tone from a voice recording. Upload a file or record one here. Everything runs on this server; your audio is not sent anywhere else.</p>
 
-    <div class="drop" id="drop">
+    <div class="modes" role="tablist" aria-label="Audio source">
+      <button type="button" role="tab" id="tabFile" aria-controls="drop" aria-selected="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3.5m0 0L6.5 7M10 3.5 13.5 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 12.5v2.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Upload file</button>
+      <button type="button" role="tab" id="tabRec" aria-controls="recPanel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2.5" width="6" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Record</button>
+    </div>
+
+    <div class="drop" id="drop" role="tabpanel" aria-labelledby="tabFile">
       <input type="file" id="fileInput" accept="audio/*,video/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.aac,.webm,.mp4,.mov,.mkv" hidden>
       <svg class="drop-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 21V7m0 0-5.5 5.5M16 7l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 20v3.5A2.5 2.5 0 0 0 8.5 26h15a2.5 2.5 0 0 0 2.5-2.5V20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <p class="drop-title">Drop an audio or video file here</p>
       <p class="drop-sub" id="dropSub">WAV, MP3, M4A, FLAC, OGG, MP4, MOV and most other formats</p>
       <button type="button" class="btn btn-primary" id="chooseBtn">Choose file</button>
+    </div>
+
+    <div class="rec" id="recPanel" role="tabpanel" aria-labelledby="tabRec" hidden>
+      <p class="sr-only" id="recLiveRegion" aria-live="polite"></p>
+
+      <div class="rec-intro" id="recIntro">
+        <span class="rec-intro-icon"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2.5" width="6" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        <p class="drop-title">Record with your microphone</p>
+        <p class="drop-sub rec-copy">Your browser will ask for permission. The raw signal is recorded with the browser's own noise suppression and auto gain turned off, so this server can do the cleanup properly.</p>
+        <button type="button" class="btn btn-primary" id="recOpen">Turn on microphone</button>
+        <p class="rec-fine">Recording works on https pages and on localhost. <span class="rec-keys">Press R as a shortcut.</span></p>
+      </div>
+
+      <div class="rec-intro" id="recError" hidden>
+        <span class="rec-intro-icon is-error"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2.5" width="6" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        <p class="drop-title">Microphone unavailable</p>
+        <p class="drop-sub rec-copy" id="recErrorText"></p>
+        <button type="button" class="btn" id="recRetry">Try again</button>
+      </div>
+
+      <div class="rec-live" id="recLive" hidden>
+        <div class="rec-top">
+          <div class="rec-device">
+            <label for="recDevice">Microphone</label>
+            <select id="recDevice"></select>
+          </div>
+          <div class="rec-level">
+            <div class="rec-level-head"><span id="recMeterHint">Speak to test</span><span class="mono" id="recDb">-inf dB</span></div>
+            <div class="meter" id="recMeter" role="meter" aria-label="Input level" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60"><div class="meter-fill" id="recMeterFill"></div></div>
+          </div>
+        </div>
+        <div class="scope" id="scope" data-phase="ready">
+          <canvas id="scopeCanvas" aria-hidden="true"></canvas>
+          <div class="scope-head">
+            <span class="scope-state" id="recStateLabel">Mic check</span>
+            <span class="scope-timer mono" id="recTimer" role="timer" aria-label="Elapsed recording time">0:00</span>
+          </div>
+        </div>
+        <div class="rec-controls">
+          <button type="button" class="btn" id="recPause" aria-pressed="false" hidden>Pause</button>
+          <div class="rec-big-wrap">
+            <button type="button" class="rec-big" id="recBig" aria-label="Start recording"><span class="rec-big-dot"></span></button>
+            <span class="rec-big-label" id="recBigLabel" aria-hidden="true">Record</span>
+          </div>
+          <button type="button" class="btn btn-quiet" id="recCancel" hidden>Discard</button>
+        </div>
+        <p class="rec-fine"><span class="rec-keys"><kbd>R</kbd> starts and stops, <kbd>Space</kbd> pauses. </span><span id="recLimit"></span></p>
+      </div>
+
+      <div class="rec-review" id="recReview" hidden>
+        <div class="rev-head">
+          <div>
+            <p class="rev-name" id="revName">recording</p>
+            <p class="hint" id="revMeta"></p>
+          </div>
+        </div>
+        <div class="rev-player">
+          <button type="button" class="play" id="revPlay" aria-label="Play take" disabled>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
+          </button>
+          <canvas id="revWave" class="wave rev-wave" role="slider" tabindex="0" aria-label="Take playback position"></canvas>
+          <span class="time mono" id="revTime">0:00 / 0:00</span>
+        </div>
+        <div class="rev-actions">
+          <button type="button" class="btn btn-primary" id="revEnhance">Enhance recording</button>
+          <button type="button" class="btn" id="revRedo">Record again</button>
+          <button type="button" class="btn btn-quiet" id="revDiscard">Discard</button>
+        </div>
+      </div>
     </div>
 
     <fieldset class="options" id="options">

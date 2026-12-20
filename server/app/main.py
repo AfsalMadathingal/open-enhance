@@ -16,6 +16,16 @@ from .jobs import get_manager
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 
+
+
+class _NoCacheStatic(StaticFiles):
+    """Static files that the browser revalidates, so frontend updates show up on reload."""
+
+    async def get_response(self, path, scope):
+        resp = await super().get_response(path, scope)
+        resp.headers["Cache-Control"] = "no-cache"
+        return resp
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     settings.jobs_dir.mkdir(parents=True, exist_ok=True)
@@ -32,7 +42,7 @@ def create_app() -> FastAPI:
                        allow_methods=["*"], allow_headers=["*"], expose_headers=["Content-Disposition"])
     app.include_router(router, prefix="/api")
     if (settings.web_dir / "index.html").exists():
-        app.mount("/", StaticFiles(directory=str(settings.web_dir), html=True), name="web")
+        app.mount("/", _NoCacheStatic(directory=str(settings.web_dir), html=True), name="web")
     else:
         @app.get("/", response_class=HTMLResponse)
         def _no_ui():
