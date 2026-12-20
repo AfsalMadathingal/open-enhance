@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+models/
+.DS_Store
+samples/*.wav
+samples/*.mp3
+!samples/README.md

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Enhance</title>
+<meta name="description" content="Clean up speech recordings on your own server. Remove noise, echo and room tone from podcasts, interviews and voice notes.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="Open Enhance, start over">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="2.6" height="6" rx="1.3"/><rect x="6.6" y="5" width="2.6" height="14" rx="1.3"/><rect x="11.2" y="2" width="2.6" height="20" rx="1.3"/><rect x="15.8" y="6.5" width="2.6" height="11" rx="1.3"/><rect x="20.4" y="10" width="1.6" height="4" rx=".8"/></svg>
+    <span>Open Enhance</span>
+  </a>
+  <span class="server-state" id="serverState" role="status"></span>
+</header>
+
+<main id="main">
+  <!-- Upload -->
+  <section id="viewUpload" class="view" aria-labelledby="uploadTitle">
+    <h1 id="uploadTitle">Make speech sound clean and close</h1>
+    <p class="lede">Removes background noise, echo and room tone from a voice recording. Everything runs on this server; your audio is not sent anywhere else.</p>
+
+    <div class="drop" id="drop">
+      <input type="file" id="fileInput" accept="audio/*,video/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.aac,.webm,.mp4,.mov,.mkv" hidden>
+      <svg class="drop-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 21V7m0 0-5.5 5.5M16 7l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 20v3.5A2.5 2.5 0 0 0 8.5 26h15a2.5 2.5 0 0 0 2.5-2.5V20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <p class="drop-title">Drop an audio or video file here</p>
+      <p class="drop-sub" id="dropSub">WAV, MP3, M4A, FLAC, OGG, MP4, MOV and most other formats</p>
+      <button type="button" class="btn btn-primary" id="chooseBtn">Choose file</button>
+    </div>
+
+    <fieldset class="options" id="options">
+      <legend class="sr-only">Processing options</legend>
+      <div class="opt opt-engine">
+        <label for="engineSelect">Model</label>
+        <select id="engineSelect"><option value="auto">Automatic</option></select>
+        <p class="hint" id="engineHint">Picks the best model installed on this server.</p>
+      </div>
+      <div class="opt-checks">
+        <label class="check"><input type="checkbox" id="optMusic" checked>
+          <span><strong>Separate music</strong><small id="musicHint">Keep or remove background music with its own slider.</small></span></label>
+        <label class="check"><input type="checkbox" id="optDereverb">
+          <span><strong>Reduce echo</strong><small>Extra dereverberation for rooms that sound hollow.</small></span></label>
+      </div>
+    </fieldset>
+    <p class="error-box" id="uploadError" role="alert" hidden></p>
+  </section>
+
+  <!-- Processing -->
+  <section id="viewProgress" class="view" hidden aria-labelledby="progressTitle">
+    <p class="file-label">Working on</p>
+    <h1 id="progressTitle" class="file-name">file</h1>
+    <div class="progress" role="progressbar" aria-labelledby="progressStage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-meta">
+      <span id="progressStage">Uploading</span>
+      <span class="mono" id="progressPct">0%</span>
+    </div>
+    <p class="hint" id="progressNote">You can leave this page open in the background. Long recordings take a few minutes.</p>
+    <button type="button" class="btn btn-quiet" id="cancelBtn">Cancel</button>
+  </section>
+
+  <!-- Error -->
+  <section id="viewError" class="view" hidden aria-labelledby="errorTitle">
+    <h1 id="errorTitle">This file could not be enhanced</h1>
+    <p class="error-box" id="errorText" role="alert"></p>
+    <div class="row">
+      <button type="button" class="btn btn-primary" id="errorRetry">Try another file</button>
+    </div>
+  </section>
+
+  <!-- Result -->
+  <section id="viewResult" class="view" hidden aria-labelledby="resultTitle">
+    <div class="result-head">
+      <div>
+        <h1 id="resultTitle" class="file-name">file</h1>
+        <p class="file-meta" id="resultMeta"></p>
+        <p class="hint" id="resultNotes" hidden></p>
+      </div>
+      <button type="button" class="btn btn-quiet" id="newBtn">New file</button>
+    </div>
+
+    <div class="player" id="player">
+      <div class="player-bar">
+        <button type="button" class="play" id="playBtn" aria-label="Play" disabled>
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
+        </button>
+        <div class="ab" role="radiogroup" aria-label="Compare">
+          <button type="button" role="radio" aria-checked="false" data-view="original" id="abOriginal">Original <kbd>A</kbd></button>
+          <button type="button" role="radio" aria-checked="true" data-view="enhanced" id="abEnhanced">Enhanced <kbd>B</kbd></button>
+        </div>
+        <span class="time mono" id="timeLabel" aria-live="off">0:00 / 0:00</span>
+      </div>
+      <div class="wave-wrap">
+        <canvas id="wave" class="wave" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00"></canvas>
+        <p class="wave-status" id="waveStatus">Loading audio</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="mixer" id="mixer">
+        <div class="mixer-head">
+          <h2>Adjust</h2>
+          <button type="button" class="link" id="resetBtn">Reset</button>
+        </div>
+        <div class="slider" id="rowStrength">
+          <label for="sStrength">Speech strength</label>
+          <output class="mono" for="sStrength" id="vStrength">80%</output>
+          <input type="range" id="sStrength" min="0" max="100" step="1" value="80" aria-describedby="dStrength">
+          <small id="dStrength">How much of the enhanced voice replaces the original.</small>
+        </div>
+        <div class="slider" id="rowMusic">
+          <label for="sMusic">Music</label>
+          <output class="mono" for="sMusic" id="vMusic">10%</output>
+          <input type="range" id="sMusic" min="0" max="100" step="1" value="10" aria-describedby="dMusic">
+          <small id="dMusic">Background music kept in the mix.</small>
+        </div>
+        <div class="slider" id="rowBackground">
+          <label for="sBackground">Background</label>
+          <output class="mono" for="sBackground" id="vBackground">10%</output>
+          <input type="range" id="sBackground" min="0" max="100" step="1" value="10" aria-describedby="dBackground">
+          <small id="dBackground">Room tone and ambience. A little keeps it natural.</small>
+        </div>
+      </div>
+
+      <div class="export">
+        <h2>Download</h2>
+        <div class="export-row">
+          <label for="formatSelect" class="sr-only">Format</label>
+          <select id="formatSelect">
+            <option value="wav">WAV</option>
+            <option value="mp3">MP3</option>
+            <option value="flac">FLAC</option>
+            <option value="m4a">M4A</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="downloadBtn">Download</button>
+        </div>
+        <label class="check check-small"><input type="checkbox" id="normalizeChk" checked>
+          <span>Normalize loudness to -16 LUFS</span></label>
+        <p class="hint" id="exportHint">Exports at the slider settings above.</p>
+        <p class="error-box" id="exportError" role="alert" hidden></p>
+      </div>
+    </div>
+    <p class="shortcuts">Space plays and pauses. A and B switch between original and enhanced. Arrow keys skip 5 seconds.</p>
+  </section>
+
+  <section class="recent" id="recent" aria-labelledby="recentTitle" hidden>
+    <h2 id="recentTitle">Recent files</h2>
+    <ul class="recent-list" id="recentList"></ul>
+    <p class="hint">Files are kept on the server for a limited time, then deleted.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Open Enhance is open source and self-hosted.</span>
+</footer>
+</body>
+</html>

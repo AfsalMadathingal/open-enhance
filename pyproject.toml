@@ -1,0 +1,41 @@
+[project]
+name = "open-enhance"
+version = "0.1.0"
+description = "Self-hostable open-source speech enhancer (Adobe Enhance Speech alternative)"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "python-multipart>=0.0.9",
+  "numpy>=1.24,<2.0",
+  "scipy>=1.11",
+  "soundfile>=0.12",
+  "pyloudnorm>=0.1.1",
+  "noisereduce",
+  "torch>=2.6",
+  "torchaudio>=2.6",
+  "deepfilternet",
+  "demucs",
+  "nara-wpe>=0.0.11",
+  "rotary-embedding-torch>=0.9.2",
+  "huggingface-hub>=2.8.0",
+  "pyyaml>=6.0.5",
+  "einops>=0.8.2",
+  "threadpoolctl>=3.8.0",
+]
+
+[tool.uv]
+package = false
+# Intel macOS has no torch wheels newer than 2.2 — resolve only for platforms with modern torch.
+environments = [
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "sys_platform == 'linux'",
+  "sys_platform == 'win32'",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "onnxruntime>=1.24.3",
+    "pytest>=9.1.1",
+]

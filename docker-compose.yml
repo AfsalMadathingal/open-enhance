@@ -1,0 +1,22 @@
+services:
+  open-enhance:
+    build:
+      context: .
+      args:
+        TORCH: cpu          # use "cuda" with an NVIDIA GPU (and uncomment deploy below)
+    ports:
+      - "8000:8000"
+    environment:
+      OE_WORKERS: "1"
+      OE_MAX_UPLOAD_MB: "500"
+      OE_MAX_MINUTES: "120"
+      OE_RETENTION_HOURS: "72"
+    volumes:
+      - oe-data:/data
+    restart: unless-stopped
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+volumes:
+  oe-data:
